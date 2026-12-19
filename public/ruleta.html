@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Feliz Navidad - Familia Pérez Martínez</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background:
+      radial-gradient(circle at 20% 10%, #1e3a5f 0%, transparent 50%),
+      radial-gradient(circle at 80% 90%, #2d1b4e 0%, transparent 50%),
+      linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #f8fafc; padding: 16px;
+    overflow-x: hidden;
+  }
+
+  .nieve {
+    position: fixed; top: -10px;
+    color: white; opacity: .6;
+    font-size: 1.2rem;
+    pointer-events: none;
+    animation: caer linear infinite;
+    z-index: 0;
+  }
+  @keyframes caer {
+    to { transform: translateY(110vh) rotate(360deg); }
+  }
+
+  .contenido {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    width: 100%; max-width: 520px;
+  }
+
+  .felicitacion {
+    text-align: center;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, rgba(220,38,38,.15), rgba(22,163,74,.15));
+    border: 1px solid rgba(253,224,71,.35);
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+    animation: brillar 4s ease-in-out infinite;
+  }
+  @keyframes brillar {
+    0%,100% { box-shadow: 0 8px 30px rgba(253,224,71,.15); }
+    50% { box-shadow: 0 8px 40px rgba(253,224,71,.4); }
+  }
+  .felicitacion .arbol { font-size: 2.2rem; display: block; margin-bottom: 6px; animation: balanceo 3s ease-in-out infinite; }
+  @keyframes balanceo {
+    0%,100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+  .felicitacion h2 {
+    margin: 0 0 8px; font-size: 1.05rem; font-weight: 800;
+    color: #fde047; letter-spacing: .5px;
+    text-shadow: 0 2px 12px rgba(253,224,71,.5);
+  }
+  .felicitacion p {
+    margin: 0; font-size: .9rem; line-height: 1.5;
+    color: #e2e8f0; font-style: italic;
+  }
+  .felicitacion .firma {
+    display: block; margin-top: 8px;
+    font-size: .85rem; font-weight: 700;
+    color: #fca5a5; letter-spacing: .3px;
+  }
+
+  .panel {
+    width: 100%;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  label { display: block; font-size: .82rem; margin-bottom: 6px; opacity: .85; }
+  select, button {
+    width: 100%; padding: 12px;
+    border-radius: 10px; border: none;
+    font-size: 1rem; font-family: inherit;
+  }
+  select { background: #0f172a; color: #f8fafc; border: 1px solid #334155; margin-bottom: 10px; }
+  button {
+    background: linear-gradient(135deg, #dc2626, #16a34a);
+    color: white; font-weight: 800; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 6px 18px rgba(220,38,38,.35);
+    letter-spacing: .5px;
+  }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  .ruleta-wrap {
+    position: relative;
+    width: min(88vw, 340px);
+    aspect-ratio: 1/1;
+    margin: 4px 0;
+  }
+  canvas {
+    width: 100%; height: 100%; display: block;
+    filter: drop-shadow(0 12px 30px rgba(0,0,0,.6));
+    transition: transform 4s cubic-bezier(.17,.67,.16,1);
+  }
+  .puntero {
+    position: absolute; top: -6px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 13px solid transparent;
+    border-right: 13px solid transparent;
+    border-top: 24px solid #f43f5e;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.7));
+    z-index: 2;
+  }
+
+  /* Resultado grande */
+  #resultado {
+    margin-top: 16px;
+    font-size: 1.6rem;
+    font-weight: 900;
+    text-align: center;
+    min-height: 2em;
+    color: #fde047;
+    text-shadow: 0 2px 15px rgba(253,224,71,.6);
+    line-height: 1.3;
+  }
+  #resultado small {
+    display: block;
+    font-size: 1.15rem;
+    color: #f8fafc;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+  #resultado strong {
+    display: inline-block;
+    color: #86efac;
+    font-size: 1.35rem;
+    font-weight: 900;
+    text-shadow: 0 2px 10px rgba(134,239,172,.5);
+    margin-top: 4px;
+  }
+  .error { color: #f87171; font-size: .88rem; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div id="nieve-container"></div>
+
+<div class="contenido">
+
+  <div class="felicitacion">
+    <span class="arbol">🎄</span>
+    <h2>✨ Feliz Navidad ✨</h2>
+    <p>
+      Que la luz de la Navidad llene de amor, paz y alegría sus hogares,<br>
+      y que el año nuevo traiga bendiciones y momentos inolvidables.
+    </p>
+    <span class="firma">🎁 La Familia Pérez Martínez les desea una Feliz Navidad 🎁</span>
+  </div>
+
+  <div class="panel">
+    <label>¿Quién eres?</label>
+    <select id="nombre">
+      <option value="">— Selecciona tu nombre —</option>
+    </select>
+    <button id="girar">🎲 GIRAR RULETA</button>
+    <div id="error" class="error"></div>
+  </div>
+
+  <div class="ruleta-wrap">
+    <div class="puntero"></div>
+    <canvas id="ruleta" width="800" height="800"></canvas>
+  </div>
+
+  <div id="resultado"></div>
+</div>
+
+<script>
+  // ===== Copos de nieve =====
+  const nieveContainer = document.getElementById('nieve-container');
+  const copos = ['❄', '❅', '❆', '✻', '✦'];
+  for (let i = 0; i < 18; i++) {
+    const c = document.createElement('div');
+    c.className = 'nieve';
+    c.textContent = copos[Math.floor(Math.random() * copos.length)];
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDuration = (6 + Math.random() * 8) + 's';
+    c.style.animationDelay = (Math.random() * 5) + 's';
+    c.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+    nieveContainer.appendChild(c);
+  }
+
+  // ===== Música navideña automática al primer toque =====
+  let audioCtx = null;
+  let musicaIniciada = false;
+
+  const MELODIA = [
+    659, 659, 659, 0,
+    659, 659, 659, 0,
+    659, 784, 523, 587,
+    659, 0, 0, 0,
+    523, 523, 523, 0,
+    523, 659, 659, 659,
+    659, 784, 523, 587,
+    659, 0, 0, 0
+  ];
+
+  function tocarNota(freq, duracion, cuando) {
+    if (freq === 0) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.07, cuando);
+    gain.gain.exponentialRampToValueAtTime(0.001, cuando + duracion);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(cuando);
+    osc.stop(cuando + duracion);
+  }
+
+  function reproducirMelodia() {
+    if (!musicaIniciada) return;
+    const ahora = audioCtx.currentTime;
+    const tempo = 0.35;
+    MELODIA.forEach((freq, i) => {
+      tocarNota(freq, tempo * 0.9, ahora + i * tempo);
+    });
+    const duracionTotal = MELODIA.length * tempo;
+    setTimeout(reproducirMelodia, duracionTotal * 1000);
+  }
+
+  function iniciarMusica() {
+    if (musicaIniciada) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicaIniciada = true;
+    reproducirMelodia();
+  }
+
+  document.addEventListener('click', iniciarMusica, { once: true });
+  document.addEventListener('touchstart', iniciarMusica, { once: true });
+
+  // ===== Ruleta =====
+  const N = 16;
+  const canvas = document.getElementById('ruleta');
+  const ctx = canvas.getContext('2d');
+  const sel = document.getElementById('nombre');
+  const btn = document.getElementById('girar');
+  const res = document.getElementById('resultado');
+  const err = document.getElementById('error');
+
+  const colores = [
+    "#ef4444","#f97316","#eab308","#22c55e",
+    "#14b8a6","#3b82f6","#6366f1","#a855f7",
+    "#ec4899","#f43f5e","#84cc16","#06b6d4",
+    "#8b5cf6","#f59e0b","#10b981","#e11d48"
+  ];
+
+  function dibujar() {
+    const cx = canvas.width/2, cy = canvas.height/2, r = cx - 10;
+    const angulo = (Math.PI*2)/N;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for (let i=0; i<N; i++) {
+      const ini = i*angulo, fin = ini + angulo;
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,r,ini,fin);
+      ctx.closePath();
+      ctx.fillStyle = colores[i % colores.length];
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(ini + angulo/2);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 34px system-ui, sans-serif";
+      ctx.shadowColor = "rgba(0,0,0,.6)";
+      ctx.shadowBlur = 6;
+      ctx.fillText(String(i+1), r - 28, 0);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(cx,cy,42,0,Math.PI*2);
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    ctx.fillStyle = "#fde047";
+    ctx.font = "34px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("⭐", cx, cy + 2);
+  }
+  dibujar();
+
+  const INVITADOS = [
+    "Reynelis/Nelly","Elizabeth Castaño","Reynardo Pérez","Eliecer Pérez",
+    "Raymer Elías","Rubén Martínez","Yerica Martínez","Yenni Castaño",
+    "Elizabeth Jiménez","Brailin Martínez","Yendri","La China",
+    "Anyelina Pérez","Lía Marie","Fatima Vargas","Ismael César"
+  ];
+  INVITADOS.forEach(n => {
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n;
+    sel.appendChild(o);
+  });
+
+  let girando = false;
+  let rotacion = 0;
+
+  btn.addEventListener('click', async () => {
+    if (girando) return;
+    err.textContent = "";
+    const nombre = sel.value;
+    if (!nombre) { err.textContent = "Selecciona tu nombre"; return; }
+
+    girando = true;
+    btn.disabled = true;
+    res.innerHTML = "";
+
+    try {
+      const r = await fetch('/api/girar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre })
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        err.textContent = data.error || "Error";
+        girando = false; btn.disabled = false;
+        return;
+      }
+
+      const ganador = data.numero;
+      const angulo = (Math.PI*2)/N;
+      const centroGanador = (ganador - 1) * angulo + angulo/2;
+      const objetivo = (Math.PI*1.5) - centroGanador;
+      const vueltas = 5 + Math.floor(Math.random()*3);
+      const destino = objetivo + vueltas*Math.PI*2 + rotacion;
+      rotacion = destino;
+      canvas.style.transform = `rotate(${destino}rad)`;
+
+      setTimeout(() => {
+        res.innerHTML = `
+          🎉 Número ${data.numero}
+          <small>Regalas a:</small>
+          <strong>${data.destinatario}</strong>
+          ${data.yaGiro ? `<small style="color:#fbbf24; font-size:0.95rem;">Ya habías girado antes</small>` : ''}
+        `;
+        girando = false; btn.disabled = false;
+      }, 4100);
+
+    } catch (e) {
+      err.textContent = "Error de conexión";
+      girando = false; btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

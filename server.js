@@ -18,7 +18,7 @@ const INVITADOS = [
   "Reynardo Pérez",
   "Eliecer Pérez",
   "Raymer Elías",
-  "Rubén Martínez",
+  "Dioni Perez",
   "Yerica Martínez",
   "Yenni Castaño",
   "Elizabeth Jiménez",

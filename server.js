@@ -100,6 +100,14 @@ function inicializar() {
 
 // ====== ENDPOINTS ======
 
+// Nombres que aún NO han girado (para llenar el desplegable)
+app.get('/api/disponibles', (req, res) => {
+  inicializar();
+  const disponibles = INVITADOS.filter(nombre => !yaGiraron[nombre]);
+  res.json({ disponibles });
+});
+
+// Estado público (sin revelar destinatarios)
 app.get('/api/estado', (req, res) => {
   inicializar();
   const ocupados = Object.entries(asignacion)
@@ -112,6 +120,7 @@ app.get('/api/estado', (req, res) => {
   });
 });
 
+// Girar
 app.post('/api/girar', (req, res) => {
   inicializar();
   const nombre = (req.body.nombre || '').trim();
@@ -179,7 +188,7 @@ app.get('/api/organizador', (req, res) => {
   res.json({ detalle });
 });
 
-// Reiniciar (solo organizador)
+// Reiniciar (POST)
 app.post('/api/reiniciar', (req, res) => {
   if (req.body.clave !== CLAVE_ORG) {
     return res.status(403).json({ error: 'Clave incorrecta' });
@@ -189,7 +198,7 @@ app.post('/api/reiniciar', (req, res) => {
   res.json({ ok: true });
 });
 
-// Reiniciar también por GET desde el navegador (más cómodo)
+// Reiniciar (GET)
 app.get('/api/reiniciar', (req, res) => {
   if (req.query.clave !== CLAVE_ORG) {
     return res.status(403).json({ error: 'Clave incorrecta' });

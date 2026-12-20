@@ -309,19 +309,25 @@
   }
   dibujar();
 
-  // Lista ordenada alfabéticamente
-  const INVITADOS = [
-    "Anyelina Pérez","Brailin Martínez","Dioni Perez","Eliecer Pérez",
-    "Elizabeth Castaño","Elizabeth Jiménez","Fatima Vargas","Ismael César",
-    "La China","Lía Marie","Raymer Elías","Reynelis/Nelly",
-    "Reynardo Pérez","Ruben Martinez","Thiago Perez","Yendri",
-    "Yenni Castaño","Yerica Martínez"
-  ];
-  INVITADOS.forEach(n => {
-    const o = document.createElement('option');
-    o.value = n; o.textContent = n;
-    sel.appendChild(o);
-  });
+  // ===== Lista dinámica de disponibles =====
+  let invitadosDisponibles = [];
+
+  async function cargarDisponibles() {
+    try {
+      const r = await fetch('/api/disponibles');
+      const d = await r.json();
+      invitadosDisponibles = d.disponibles || [];
+      sel.innerHTML = '<option value="">— Selecciona tu nombre —</option>';
+      invitadosDisponibles.forEach(n => {
+        const o = document.createElement('option');
+        o.value = n; o.textContent = n;
+        sel.appendChild(o);
+      });
+    } catch (e) {
+      console.error('Error cargando disponibles', e);
+    }
+  }
+  cargarDisponibles();
 
   let girando = false;
   let rotacion = 0;
@@ -355,11 +361,12 @@
         return;
       }
 
-      // Si ya había girado antes: NO se muestra ni número ni destinatario
+      // Si ya había girado antes: NO se revela nada
       if (data.yaGiro) {
         avisoYa.textContent = "⚠️ Este nombre ya giró la ruleta. No puede volver a girar.";
-        res.innerHTML = ""; // No se revela nada
+        res.innerHTML = "";
         girando = false; btn.disabled = false;
+        cargarDisponibles(); // refrescar la lista por si acaso
         return;
       }
 
@@ -380,6 +387,7 @@
           <strong>${data.destinatario}</strong>
         `;
         girando = false; btn.disabled = false;
+        cargarDisponibles(); // quitar a esta persona del desplegable
       }, 4100);
 
     } catch (e) {

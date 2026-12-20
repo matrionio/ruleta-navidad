@@ -118,14 +118,11 @@ app.post('/api/girar', (req, res) => {
 
   if (!nombre) return res.status(400).json({ error: 'Selecciona tu nombre' });
 
-  // ¿Ya giró? -> NO vuelve a sortear, devuelve lo mismo y avisa
+  // ¿Ya giró? -> NO revelar ni número ni destinatario
   if (yaGiraron[nombre]) {
-    const num = yaGiraron[nombre];
     return res.json({
       yaGiro: true,
-      numero: num,
-      destinatario: asignacion[num].destinatario,
-      mensaje: 'Ya giraste la ruleta'
+      mensaje: 'Ya giraste la ruleta. No puedes volver a girar.'
     });
   }
 

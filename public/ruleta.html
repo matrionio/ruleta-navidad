@@ -248,7 +248,7 @@
   document.addEventListener('touchstart', iniciarMusica, { once: true });
 
   // ===== Ruleta =====
-  const N = 18; // <-- Corregido a 18 invitados
+  const N = 18;
   const canvas = document.getElementById('ruleta');
   const ctx = canvas.getContext('2d');
   const sel = document.getElementById('nombre');
@@ -309,7 +309,7 @@
   }
   dibujar();
 
-  // Lista ordenada alfabéticamente para el menú desplegable
+  // Lista ordenada alfabéticamente
   const INVITADOS = [
     "Anyelina Pérez","Brailin Martínez","Dioni Perez","Eliecer Pérez",
     "Elizabeth Castaño","Elizabeth Jiménez","Fatima Vargas","Ismael César",
@@ -326,7 +326,6 @@
   let girando = false;
   let rotacion = 0;
 
-  // Limpiar avisos cuando cambian el nombre en el desplegable
   sel.addEventListener('change', () => {
     err.textContent = "";
     avisoYa.textContent = "";
@@ -356,19 +355,15 @@
         return;
       }
 
-      // Si ya había girado antes: NO se hace girar la ruleta; solo se avisa
+      // Si ya había girado antes: NO se muestra ni número ni destinatario
       if (data.yaGiro) {
-        avisoYa.textContent = "⚠️ Ya giraste la ruleta antes. No puedes volver a girar.";
-        res.innerHTML = `
-          🎉 Tu número es el ${data.numero}
-          <small>Le regalas a:</small>
-          <strong>${data.destinatario}</strong>
-        `;
+        avisoYa.textContent = "⚠️ Este nombre ya giró la ruleta. No puede volver a girar.";
+        res.innerHTML = ""; // No se revela nada
         girando = false; btn.disabled = false;
         return;
       }
 
-      // Si es la primera vez que gira: animar la ruleta
+      // Primera vez: animar la ruleta
       const ganador = data.numero;
       const angulo = (Math.PI*2)/N;
       const centroGanador = (ganador - 1) * angulo + angulo/2;

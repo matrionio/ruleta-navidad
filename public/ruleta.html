@@ -118,7 +118,6 @@
     z-index: 2;
   }
 
-  /* Resultado grande */
   #resultado {
     margin-top: 16px;
     font-size: 1.6rem;
@@ -144,7 +143,8 @@
     text-shadow: 0 2px 10px rgba(134,239,172,.5);
     margin-top: 4px;
   }
-  .error { color: #f87171; font-size: .88rem; text-align: center; margin-top: 8px; }
+  .error { color: #f87171; font-size: .95rem; text-align: center; margin-top: 8px; font-weight: 700; }
+  .aviso-ya { color: #fbbf24; font-size: 1.05rem; text-align: center; margin-top: 8px; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -170,6 +170,7 @@
     </select>
     <button id="girar">🎲 GIRAR RULETA</button>
     <div id="error" class="error"></div>
+    <div id="aviso-ya" class="aviso-ya"></div>
   </div>
 
   <div class="ruleta-wrap">
@@ -247,19 +248,21 @@
   document.addEventListener('touchstart', iniciarMusica, { once: true });
 
   // ===== Ruleta =====
-  const N = 16;
+  const N = 18; // <-- Corregido a 18 invitados
   const canvas = document.getElementById('ruleta');
   const ctx = canvas.getContext('2d');
   const sel = document.getElementById('nombre');
   const btn = document.getElementById('girar');
   const res = document.getElementById('resultado');
   const err = document.getElementById('error');
+  const avisoYa = document.getElementById('aviso-ya');
 
   const colores = [
     "#ef4444","#f97316","#eab308","#22c55e",
     "#14b8a6","#3b82f6","#6366f1","#a855f7",
     "#ec4899","#f43f5e","#84cc16","#06b6d4",
-    "#8b5cf6","#f59e0b","#10b981","#e11d48"
+    "#8b5cf6","#f59e0b","#10b981","#e11d48",
+    "#f97316","#22c55e"
   ];
 
   function dibujar() {
@@ -284,10 +287,10 @@
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#fff";
-      ctx.font = "bold 34px system-ui, sans-serif";
+      ctx.font = "bold 32px system-ui, sans-serif";
       ctx.shadowColor = "rgba(0,0,0,.6)";
       ctx.shadowBlur = 6;
-      ctx.fillText(String(i+1), r - 28, 0);
+      ctx.fillText(String(i+1), r - 26, 0);
       ctx.restore();
     }
     ctx.beginPath();
@@ -306,11 +309,13 @@
   }
   dibujar();
 
+  // Lista ordenada alfabéticamente para el menú desplegable
   const INVITADOS = [
-    "Reynelis/Nelly","Elizabeth Castaño","Reynardo Pérez","Eliecer Pérez",
-    "Raymer Elías","Dioni Perez","Yerica Martínez","Yenni Castaño",
-    "Elizabeth Jiménez","Brailin Martínez","Yendri","La China",
-    "Anyelina Pérez","Lía Marie","Fatima Vargas","Ismael César","Ruben Martinez","Thiago Perez"
+    "Anyelina Pérez","Brailin Martínez","Dioni Perez","Eliecer Pérez",
+    "Elizabeth Castaño","Elizabeth Jiménez","Fatima Vargas","Ismael César",
+    "La China","Lía Marie","Raymer Elías","Reynelis/Nelly",
+    "Reynardo Pérez","Ruben Martinez","Thiago Perez","Yendri",
+    "Yenni Castaño","Yerica Martínez"
   ];
   INVITADOS.forEach(n => {
     const o = document.createElement('option');
@@ -321,9 +326,16 @@
   let girando = false;
   let rotacion = 0;
 
+  // Limpiar avisos cuando cambian el nombre en el desplegable
+  sel.addEventListener('change', () => {
+    err.textContent = "";
+    avisoYa.textContent = "";
+  });
+
   btn.addEventListener('click', async () => {
     if (girando) return;
     err.textContent = "";
+    avisoYa.textContent = "";
     const nombre = sel.value;
     if (!nombre) { err.textContent = "Selecciona tu nombre"; return; }
 
@@ -344,6 +356,19 @@
         return;
       }
 
+      // Si ya había girado antes: NO se hace girar la ruleta; solo se avisa
+      if (data.yaGiro) {
+        avisoYa.textContent = "⚠️ Ya giraste la ruleta antes. No puedes volver a girar.";
+        res.innerHTML = `
+          🎉 Tu número es el ${data.numero}
+          <small>Le regalas a:</small>
+          <strong>${data.destinatario}</strong>
+        `;
+        girando = false; btn.disabled = false;
+        return;
+      }
+
+      // Si es la primera vez que gira: animar la ruleta
       const ganador = data.numero;
       const angulo = (Math.PI*2)/N;
       const centroGanador = (ganador - 1) * angulo + angulo/2;
@@ -358,7 +383,6 @@
           🎉 Número ${data.numero}
           <small>Regalas a:</small>
           <strong>${data.destinatario}</strong>
-          ${data.yaGiro ? `<small style="color:#fbbf24; font-size:0.95rem;">Ya habías girado antes</small>` : ''}
         `;
         girando = false; btn.disabled = false;
       }, 4100);

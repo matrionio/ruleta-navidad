@@ -1,6 +1,5 @@
 const express = require('express');
 const path = require('path');
-const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -11,7 +10,7 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'ruleta.html'));
 });
 
-// ====== LISTA DE INVITADOS (16) ======
+// ====== LISTA DE INVITADOS (18) ======
 const INVITADOS = [
   "Reynelis/Nelly",
   "Elizabeth Castaño",
@@ -34,29 +33,24 @@ const INVITADOS = [
 ];
 
 // ====== REGLAS DE EXCLUSIÓN ======
-// Pares que NO se pueden regalar entre sí (sin importar el orden)
 const RESTRICCIONES = [
   ["Fatima Vargas", "Lía Marie"]
 ];
 
 // ====== ESTADO EN MEMORIA ======
-// asignacion[numero] = { destinatario, tomadoPor }
 let asignacion = {};      // número -> { destinatario, tomadoPor }
 let yaGiraron = {};       // nombre -> número
 let inicializado = false;
 
 // ====== SHUFFLE SIN AUTO-REGALO ======
 function shuffleSinAutoRegalo(lista) {
-  // Fisher-Yates
   const arr = [...lista];
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  // Corregir si alguien se regala a sí mismo
   for (let i = 0; i < arr.length; i++) {
     if (arr[i] === lista[i]) {
-      // intercambiar con otro que no sea él mismo
       for (let j = 0; j < arr.length; j++) {
         if (j !== i && arr[j] !== lista[i] && arr[i] !== lista[j]) {
           [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -66,6 +60,20 @@ function shuffleSinAutoRegalo(lista) {
     }
   }
   return arr;
+}
+
+function esAsignacionValida(destinatarios) {
+  for (let i = 0; i < INVITADOS.length; i++) {
+    const persona = INVITADOS[i];
+    const destinatario = destinatarios[i];
+    for (const [a, b] of RESTRICCIONES) {
+      if ((persona === a && destinatario === b) ||
+          (persona === b && destinatario === a)) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 function inicializar() {
@@ -90,24 +98,8 @@ function inicializar() {
   inicializado = true;
 }
 
-// Verifica que ninguna restricción se cumpla
-function esAsignacionValida(destinatarios) {
-  for (let i = 0; i < INVITADOS.length; i++) {
-    const persona = INVITADOS[i];
-    const destinatario = destinatarios[i];
-    for (const [a, b] of RESTRICCIONES) {
-      if ((persona === a && destinatario === b) ||
-          (persona === b && destinatario === a)) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
 // ====== ENDPOINTS ======
 
-// Estado público (sin revelar destinatarios)
 app.get('/api/estado', (req, res) => {
   inicializar();
   const ocupados = Object.entries(asignacion)
@@ -120,20 +112,20 @@ app.get('/api/estado', (req, res) => {
   });
 });
 
-// Girar: la persona escribe su nombre y recibe número + destinatario
 app.post('/api/girar', (req, res) => {
   inicializar();
   const nombre = (req.body.nombre || '').trim();
 
-  if (!nombre) return res.status(400).json({ error: 'Escribe tu nombre' });
+  if (!nombre) return res.status(400).json({ error: 'Selecciona tu nombre' });
 
-  // ¿Ya giró?
+  // ¿Ya giró? -> NO vuelve a sortear, devuelve lo mismo y avisa
   if (yaGiraron[nombre]) {
     const num = yaGiraron[nombre];
     return res.json({
       yaGiro: true,
       numero: num,
-      destinatario: asignacion[num].destinatario
+      destinatario: asignacion[num].destinatario,
+      mensaje: 'Ya giraste la ruleta'
     });
   }
 
@@ -141,9 +133,6 @@ app.post('/api/girar', (req, res) => {
     return res.status(400).json({ error: 'Nombre no está en la lista' });
   }
 
-  // Filtrar números libres que:
-  // 1) no se regalen a sí mismo
-  // 2) no violen ninguna restricción
   const libres = Object.entries(asignacion)
     .filter(([, v]) => {
       if (v.tomadoPor) return false;
@@ -173,7 +162,7 @@ app.post('/api/girar', (req, res) => {
   });
 });
 
-// Panel organizador (protegido con clave simple)
+// Panel organizador
 const CLAVE_ORG = process.env.CLAVE_ORG || 'navidad2024';
 
 app.get('/api/organizador', (req, res) => {
@@ -201,6 +190,16 @@ app.post('/api/reiniciar', (req, res) => {
   inicializado = false;
   inicializar();
   res.json({ ok: true });
+});
+
+// Reiniciar también por GET desde el navegador (más cómodo)
+app.get('/api/reiniciar', (req, res) => {
+  if (req.query.clave !== CLAVE_ORG) {
+    return res.status(403).json({ error: 'Clave incorrecta' });
+  }
+  inicializado = false;
+  inicializar();
+  res.json({ ok: true, mensaje: 'Sorteo reiniciado' });
 });
 
 app.listen(PORT, () => {

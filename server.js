@@ -28,7 +28,9 @@ const INVITADOS = [
   "Anyelina Pérez",
   "Lía Marie",
   "Fatima Vargas",
-  "Ismael César"
+  "Ismael César",
+  "Ruben Martinez",
+  "Thiago Perez"
 ];
 
 // ====== REGLAS DE EXCLUSIÓN ======
